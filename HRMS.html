@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRMS - Human Resources Management System</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --danger-dark: #b91c1c;
+      --success: #16a34a;
+      --border: #e5e7eb;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #eef2ff, var(--bg));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      text-align: center;
+      font-size: 1.8rem;
+      color: #111827;
+    }
+
+    .message {
+      min-height: 24px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .message.success {
+      color: var(--success);
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.05s;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-dark);
+    }
+
+    .search-wrap {
+      margin-bottom: 12px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      background: #fff;
+    }
+
+    thead {
+      background: #f9fafb;
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+      font-size: 0.95rem;
+    }
+
+    th {
+      color: #374151;
+      font-weight: 700;
+    }
+
+    td:last-child {
+      white-space: nowrap;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Human Resources Management System</h1>
+
+    <div id="message" class="message" aria-live="polite"></div>
+
+    <div class="form-grid">
+      <input id="nameInput" type="text" placeholder="Employee Name">
+      <input id="positionInput" type="text" placeholder="Position">
+      <input id="salaryInput" type="number" placeholder="Salary" min="0" step="0.01">
+      <button id="saveBtn" class="btn-primary" type="button">Add Employee</button>
+    </div>
+
+    <div class="actions">
+      <button id="cancelEditBtn" class="btn-secondary" type="button" style="display: none;">Cancel Edit</button>
+    </div>
+
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="Search by employee name...">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Position</th>
+            <th>Salary</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="employeeTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hrms_employees";
+
+    const nameInput = document.getElementById("nameInput");
+    const positionInput = document.getElementById("positionInput");
+    const salaryInput = document.getElementById("salaryInput");
+    const saveBtn = document.getElementById("saveBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const searchInput = document.getElementById("searchInput");
+    const employeeTableBody = document.getElementById("employeeTableBody");
+    const messageBox = document.getElementById("message");
+
+    let employees = [];
+    let editingEmployeeId = null;
+
+    // Load employee list from localStorage when app starts.
+    function loadEmployees() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      employees = saved ? JSON.parse(saved) : [];
+    }
+
+    // Persist current employee list to localStorage.
+    function saveEmployeesToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+    }
+
+    // Show a short success/error message and auto-clear it.
+    function showMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = "message " + (type || "");
+      setTimeout(function () {
+        messageBox.textContent = "";
+        messageBox.className = "message";
+      }, 1800);
+    }
+
+    function clearForm() {
+      nameInput.value = "";
+      positionInput.value = "";
+      salaryInput.value = "";
+      nameInput.focus();
+    }
+
+    function resetEditMode() {
+      editingEmployeeId = null;
+      saveBtn.textContent = "Add Employee";
+      cancelEditBtn.style.display = "none";
+      clearForm();
+    }
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD"
+      }).format(value);
+    }
+
+    // Validate and add/update an employee.
+    function addEmployee() {
+      const name = nameInput.value.trim();
+      const position = positionInput.value.trim();
+      const salaryValue = salaryInput.value.trim();
+      const salary = Number(salaryValue);
+
+      if (!name || !position || !salaryValue) {
+        showMessage("Please fill in all fields.", "error");
+        return;
+      }
+
+      if (Number.isNaN(salary) || salary < 0) {
+        showMessage("Please enter a valid salary.", "error");
+        return;
+      }
+
+      if (editingEmployeeId !== null) {
+        const index = employees.findIndex(function (emp) {
+          return emp.id === editingEmployeeId;
+        });
+
+        if (index !== -1) {
+          employees[index].name = name;
+          employees[index].position = position;
+          employees[index].salary = salary;
+          saveEmployeesToStorage();
+          displayEmployees();
+          showMessage("Employee updated successfully.", "success");
+          resetEditMode();
+        }
+        return;
+      }
+
+      const newEmployee = {
+        id: Date.now(),
+        name: name,
+        position: position,
+        salary: salary
+      };
+
+      employees.push(newEmployee);
+      saveEmployeesToStorage();
+      displayEmployees();
+      showMessage("Employee added successfully.", "success");
+      clearForm();
+    }
+
+    // Render employees in the table, with optional name filtering.
+    function displayEmployees() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filteredEmployees = employees.filter(function (emp) {
+        return emp.name.toLowerCase().includes(query);
+      });
+
+      if (filteredEmployees.length === 0) {
+        employeeTableBody.innerHTML = '<tr class="empty-row"><td colspan="5">No employees found.</td></tr>';
+        return;
+      }
+
+      employeeTableBody.innerHTML = filteredEmployees.map(function (employee) {
+        return (
+          "<tr>" +
+            "<td>" + escapeHtml(employee.name) + "</td>" +
+            "<td>" + escapeHtml(employee.position) + "</td>" +
+            "<td>" + formatCurrency(employee.salary) + "</td>" +
+            '<td><span class="tag">Active</span></td>' +
+            "<td>" +
+              '<button class="btn-secondary" type="button" onclick="editEmployee(' + employee.id + ')">Edit</button> ' +
+              '<button class="btn-danger" type="button" onclick="deleteEmployee(' + employee.id + ')">Delete</button>' +
+            "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    // Fill form values for a selected employee.
+    function editEmployee(id) {
+      const employee = employees.find(function (emp) {
+        return emp.id === id;
+      });
+
+      if (!employee) {
+        return;
+      }
+
+      editingEmployeeId = id;
+      nameInput.value = employee.name;
+      positionInput.value = employee.position;
+      salaryInput.value = employee.salary;
+
+      saveBtn.textContent = "Update Employee";
+      cancelEditBtn.style.display = "inline-block";
+      nameInput.focus();
+    }
+
+    // Remove an employee by ID and refresh the table.
+    function deleteEmployee(id) {
+      const employee = employees.find(function (emp) {
+        return emp.id === id;
+      });
+
+      if (!employee) {
+        return;
+      }
+
+      const confirmed = confirm("Delete " + employee.name + "?");
+      if (!confirmed) {
+        return;
+      }
+
+      employees = employees.filter(function (emp) {
+        return emp.id !== id;
+      });
+
+      saveEmployeesToStorage();
+      displayEmployees();
+      showMessage("Employee deleted successfully.", "success");
+
+      if (editingEmployeeId === id) {
+        resetEditMode();
+      }
+    }
+
+    // Escape user text before rendering in HTML.
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    saveBtn.addEventListener("click", addEmployee);
+    cancelEditBtn.addEventListener("click", resetEditMode);
+    searchInput.addEventListener("input", displayEmployees);
+
+    // Allow Enter key in any input to trigger add/update quickly.
+    [nameInput, positionInput, salaryInput].forEach(function (input) {
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          addEmployee();
+        }
+      });
+    });
+
+    // Initial app load.
+    loadEmployees();
+    displayEmployees();
+  </script>
+</body>
+</html>
